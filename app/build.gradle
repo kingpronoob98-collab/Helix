@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+// groq.properties is intentionally ignored by Git. CI can instead use GROQ_API_KEY.
+def secrets = new Properties()
+def secretFile = rootProject.file('groq.properties')
+if (secretFile.exists()) secretFile.withInputStream { secrets.load(it) }
+def key = System.getenv('GROQ_API_KEY') ?: secrets.getProperty('GROQ_API_KEY', '')
+def javaString = '"' + key.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '').replace('\r', '') + '"'
+
+android {
+    namespace 'com.helix.chatcontext'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.helix.chatcontext'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'DEFAULT_GROQ_API_KEY', javaString
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
